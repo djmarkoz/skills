@@ -1,0 +1,12 @@
+# Findings that SkillSpector reports on these skills and that are accepted.
+# scan.sh passes this file with --baseline. Every rule needs a reason, and a
+# finding is only suppressed when it matches every field of a rule.
+# Format: https://github.com/NVIDIA/SkillSpector/blob/main/docs/SUPPRESSION.md
+version: 2
+rules:
+  - id: "AS3"
+    message: "skills/unslop/SKILL.md"
+    reason: "jira-ticket and open-mr read the unslop skill from this repo on purpose, to apply its writing rules."
+  - id: "RA2"
+    message: "*anything in Jira*"
+    reason: "False positive in jira-ticket. The matched line is 'Do not create anything in Jira', which forbids an action."

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Scan the skills that this commit changes. Skip once with: git commit --no-verify
+#
+# scan.sh reads the files on disk, so unstaged edits to a changed skill are
+# scanned too.
+set -euo pipefail
+
+repo="$(git rev-parse --show-toplevel)"
+# Deletions count too: removing a file can change a skill's scan result, and
+# removing the baseline makes every scan fail. --no-renames lists both the old
+# and the new path of a moved file, so the skill it left is scanned as well.
+changed="$(git diff --cached --name-only --no-renames)"
+
+# A new SkillSpector version or baseline can change the result for every skill.
+if grep -qxE 'scan\.sh|\.skillspector-baseline\.yaml' <<<"$changed"; then
+  exec "$repo/scan.sh"
+fi
+
+skills=()
+while IFS= read -r name; do
+  if [ -f "$repo/skills/$name/SKILL.md" ]; then
+    skills+=("$repo/skills/$name/")
+  fi
+done < <(grep '^skills/' <<<"$changed" | cut -d/ -f2 | sort -u)
+
+if [ ${#skills[@]} -eq 0 ]; then
+  exit 0
+fi
+exec "$repo/scan.sh" "${skills[@]}"

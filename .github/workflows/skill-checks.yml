@@ -1,0 +1,34 @@
+# skillspector runs scan.sh. It is stricter than Tier 1: it fails on any finding
+# that .skillspector-baseline.yaml does not accept, while Tier 1 only blocks on
+# high and critical findings. Both fail on an incomplete scan.
+name: Skill checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skillspector:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: ./scan.sh
+
+  # Workflow and image pins from the SkillEvaluator 0.7.2 release:
+  # https://github.com/NVIDIA/SkillEvaluator/blob/main/ci/bundles/0.7.2/skill-checks.yml
+  skill-evaluation:
+    uses: NVIDIA/SkillEvaluator/.github/workflows/evaluate-skills.yml@46a8cf269257d1ec56a0285c508ac9ee48010930
+    with:
+      image: ghcr.io/nvidia/skillevaluator-tier1@sha256:a3baec51f48145cdf9de05a5ab054d9576f62f1de0f5276b788410f5c17747d4
+      paths: skills
+      min-score: 70
