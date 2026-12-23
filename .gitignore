@@ -1,0 +1,3 @@
+# SkillEvaluator output: local runs write reports/, CI writes skill-evaluator-report/.
+reports/
+skill-evaluator-report/
