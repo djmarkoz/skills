@@ -88,9 +88,3 @@ done
 link "$repo/global/AGENTS.md" "$claude_dir/CLAUDE.md"
 link "$repo/global/AGENTS.md" "$codex_dir/AGENTS.md"
 link "$repo/global/AGENTS.md" "$gemini_config_dir/AGENTS.md"
-
-# Turn on .githooks/pre-commit, which scans changed skills before each commit.
-if [ "$(git -C "$repo" config core.hooksPath || true)" != .githooks ]; then
-  git -C "$repo" config core.hooksPath .githooks
-  echo "set core.hooksPath to .githooks in $repo"
-fi
