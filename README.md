@@ -67,11 +67,19 @@ The default scan is static. It fails on any finding that `.skillspector-baseline
 
 `--llm` adds checks where a model compares what a skill says with what it does. They run through your local `claude` login, so they need no API key but use your Claude quota. LLM findings differ between runs, which the baseline cannot match reliably. With `--llm`, the script prints every report and fails only on a risk score above 50, so read the reports yourself.
 
-The static scan runs in three places:
+The static scan can run in three places:
 
-- `.githooks/pre-commit` scans the skills that a commit changes, and every skill when `scan.sh` or the baseline changes. `install.sh` turns the hook on. Skip it once with `git commit --no-verify`.
+- `.githooks/pre-commit` scans the skills that a commit changes, and every skill when `scan.sh` or the baseline changes. The hook is off by default, see below. Skip it once with `git commit --no-verify`.
 - The `skillspector` job in `.github/workflows/skill-checks.yml` scans every skill on pull requests and on `main`.
 - You run `scan.sh` by hand on a skill from someone else before you add it to `skills/`.
+
+If you commit to this repo, you can turn the hook on in your clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Git then runs any hook in `.githooks` of the branch you have checked out, so do not check out branches you do not trust while it is on. Turn it off with `git config --unset core.hooksPath`.
 
 The `skill-evaluation` job in the same workflow calls NVIDIA's [SkillEvaluator](https://github.com/NVIDIA/SkillEvaluator) workflow. It runs Tier 1 on pull requests, on `main` and when you start it by hand. In a pull request it checks only the skills that changed. Tier 1 runs SkillSpector again, but blocks only on high and critical findings and on an incomplete scan. It also checks the frontmatter, looks for secrets, PII and hidden Unicode, and requires a quality score of at least 70. The job uploads its reports as an artifact.
 
